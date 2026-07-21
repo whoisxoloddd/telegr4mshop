@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вход в админ-панель</title>
+<style>
+body{margin:0;background:#0b0b0d;color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
+form{width:min(360px,calc(100% - 32px));background:#171719;border:1px solid #2a2a2d;border-radius:24px;padding:28px;box-sizing:border-box}
+h1{margin:0 0 22px;font-size:26px}
+input{width:100%;box-sizing:border-box;margin:8px 0;padding:15px;border-radius:14px;border:1px solid #333;background:#101012;color:#fff;font-size:16px}
+button{width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;font-weight:700;font-size:16px}
+.error{color:#ff7777}
+</style>
+</head>
+<body>
+<form method="post">
+<h1>Админ-панель</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<input name="username" placeholder="Логин" required>
+<input name="password" type="password" placeholder="Пароль" required>
+<button type="submit">Войти</button>
+</form>
+</body>
+</html>

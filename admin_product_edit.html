@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Редактирование товара</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0d;color:#fff;font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#111114;border-bottom:1px solid #29292d;padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+a{color:#fff;text-decoration:none;padding:10px 14px;background:#222226;border-radius:12px}
+main{max-width:900px;margin:auto;padding:20px}
+section{background:#151518;border:1px solid #2a2a2d;border-radius:22px;padding:20px}
+h1{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
+input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #35353a;background:#0f0f11;color:#fff;font-size:15px}
+textarea{min-height:95px;resize:vertical}
+button{padding:14px 18px;border:0;border-radius:12px;font-weight:700;cursor:pointer}
+.primary{background:#fff;color:#000}
+.images{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:10px}
+.image-card{background:#101012;border:1px solid #303034;border-radius:16px;padding:10px}
+.image-card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:11px;display:block}
+.image-card label{display:flex;gap:8px;align-items:center;margin-top:10px;color:#ff9999}
+.image-card input{width:auto}
+.note{color:#929299;font-size:14px;line-height:1.5}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header>
+<strong>Редактирование товара</strong>
+<a href="/admin#products">← Назад</a>
+</header>
+<main>
+<section>
+<h1>{{ product.name }}</h1>
+
+<form method="post" action="/admin/products/{{ product.id }}/edit" enctype="multipart/form-data" class="grid">
+<input name="brand" placeholder="Бренд" value="{{ product.brand }}">
+<input name="name" placeholder="Название товара" value="{{ product.name }}" required>
+
+<input name="price" type="number" min="0" placeholder="Цена, ₴" value="{{ product.price }}" required>
+
+<select name="availability">
+<option value="in_stock" {% if product.availability == "in_stock" %}selected{% endif %}>В наличии</option>
+<option value="preorder" {% if product.availability == "preorder" %}selected{% endif %}>Под заказ</option>
+<option value="out" {% if product.availability == "out" %}selected{% endif %}>Нет в наличии</option>
+</select>
+
+<select name="order_status">
+<option value="order" {% if product.order_status == "order" %}selected{% endif %}>Показывать «Под заказ»</option>
+<option value="none" {% if product.order_status == "none" %}selected{% endif %}>Не показывать «Под заказ»</option>
+</select>
+
+<input name="sizes" placeholder="Размеры через запятую: S, M, L" value="{{ product.sizes }}">
+<input name="available_sizes" placeholder="Размеры в наличии: L, XL" value="{{ product.available_sizes }}">
+<input name="delivery_time" placeholder="Время доставки: 1–2 дня" value="{{ product.delivery_time }}">
+<input name="seller_url" placeholder="Ссылка продавца" value="{{ product.seller_url }}">
+
+<textarea class="full" name="measurements" placeholder="Замеры">{{ product.measurements }}</textarea>
+<textarea class="full" name="description" placeholder="Описание товара">{{ product.description }}</textarea>
+
+<div class="full">
+<h3>Текущие фотографии</h3>
+{% if product.images %}
+<div class="images">
+{% for image in product.images %}
+<div class="image-card">
+<img src="{{ image.path }}">
+<label>
+<input type="checkbox" name="delete_image_ids" value="{{ image.id }}">
+Удалить фото
+</label>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<p class="note">У товара пока нет фотографий.</p>
+{% endif %}
+</div>
+
+<label class="full">
+<h3>Добавить новые фотографии</h3>
+<input type="file" name="new_images" accept="image/*" multiple>
+</label>
+
+<p class="full note">
+Можно изменить только нужные поля. Старые фотографии останутся, пока ты не отметишь «Удалить фото».
+</p>
+
+<button class="primary full" type="submit">Сохранить изменения</button>
+</form>
+</section>
+</main>
+</body>
+</html>

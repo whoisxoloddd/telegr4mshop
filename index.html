@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Shop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0b090a;--card:#151113;--card2:#1b1316;--accent:#8a0c28;--accent2:#690a1f;
+  --text:#f5f5f5;--muted:#9a9a9a;--line:rgba(255,255,255,.08);--glass:rgba(21,17,19,.82)
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:
+radial-gradient(circle at 50% -10%,rgba(138,12,40,.28),transparent 34%),
+linear-gradient(180deg,#100a0c 0%,var(--bg) 38%,#080708 100%);
+color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{min-height:100vh;padding-bottom:118px}
+button,a{-webkit-tap-highlight-color:transparent}
+.page{padding:12px 10px 0}
+.top{height:58px;display:flex;justify-content:flex-end;align-items:center}
+.channel,.channel-box{display:flex;align-items:center;gap:11px;background:rgba(21,17,19,.78);border:1px solid var(--line);
+box-shadow:0 14px 40px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.04);backdrop-filter:blur(18px)}
+.channel{padding:8px 13px 8px 9px;border-radius:24px;color:var(--muted);text-decoration:none}
+.channel-dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;
+background:linear-gradient(145deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 0 22px rgba(138,12,40,.42)}
+h1{font-size:32px;line-height:1.05;margin:10px 0 18px;letter-spacing:-1.1px}
+.filters{display:flex;gap:9px;margin-bottom:17px;overflow:auto;padding-bottom:2px}
+.pill{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+padding:10px 16px;border:0;border-radius:999px;color:#eee;background:linear-gradient(var(--card),var(--card)) padding-box,
+conic-gradient(from var(--angle),transparent 0 72%,rgba(255,143,170,.95),transparent 87%) border-box;
+border:1px solid transparent;font-size:15px;font-weight:700;white-space:nowrap;animation:spin 3.2s linear infinite}
+@property --angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spin{to{--angle:360deg}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card{min-width:0;overflow:hidden;border-radius:22px;background:
+linear-gradient(180deg,rgba(255,255,255,.025),transparent 34%),var(--card);
+border:1px solid rgba(255,255,255,.075);box-shadow:0 16px 36px rgba(0,0,0,.28);display:flex;flex-direction:column;
+transform:translateZ(0);transition:transform .2s ease,border-color .2s ease}
+.card:active{transform:scale(.985);border-color:rgba(138,12,40,.65)}
+.card-media{position:relative;aspect-ratio:1/1;overflow:hidden;background:#171315}
+.card-media img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.card:active .card-media img{transform:scale(1.035)}
+.media-shade{position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(transparent,rgba(8,5,6,.78))}
+.views{display:inline-flex;align-items:center;gap:5px;color:#bbb;font-size:12px}
+.card-media .views{position:absolute;right:10px;bottom:9px;padding:6px 8px;border-radius:999px;background:rgba(10,8,9,.58);
+border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(10px);color:#fff}
+.eye{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card-body{padding:13px;display:flex;flex-direction:column;gap:8px;flex:1}
+.brand{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#ad8590;font-weight:800}
+.name{font-size:16px;font-weight:800;line-height:1.15;letter-spacing:-.25px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{border-radius:999px;padding:5px 8px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);
+color:#b5b0b2;font-size:11px}
+.price{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;font-weight:800}
+.green{color:#67dc99;border-color:rgba(53,180,105,.26);background:rgba(53,180,105,.08)}
+.gold{color:#e6bc69;border-color:rgba(198,146,50,.27);background:rgba(198,146,50,.08)}
+.order,.detail-order,.seller-btn{position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:14px;color:#fff;
+background:linear-gradient(135deg,var(--accent),var(--accent2));font-weight:800;box-shadow:0 10px 26px rgba(105,10,31,.36)}
+.order{margin-top:auto;padding:12px;font-size:15px}
+.order:before,.detail-order:before,.seller-btn:before{content:"";position:absolute;inset:-2px;background:
+linear-gradient(110deg,transparent 20%,rgba(255,255,255,.5) 44%,transparent 68%);transform:translateX(-130%);animation:sheen 3.4s infinite}
+@keyframes sheen{55%,100%{transform:translateX(130%)}}
+.empty{grid-column:1/-1;text-align:center;color:#7f7478;padding:90px 10px}
+.bottom{position:fixed;z-index:20;left:14px;right:14px;bottom:max(12px,env(safe-area-inset-bottom));height:82px;padding:7px;
+display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:29px;background:rgba(18,13,15,.84);
+border:1px solid rgba(255,255,255,.09);box-shadow:0 18px 48px rgba(0,0,0,.48);backdrop-filter:blur(24px);overflow:hidden}
+.nav-indicator{position:absolute;top:7px;left:7px;height:calc(100% - 14px);width:calc((100% - 14px)/4);border-radius:23px;
+background:linear-gradient(145deg,rgba(138,12,40,.34),rgba(105,10,31,.18));border:1px solid rgba(210,39,81,.52);
+box-shadow:0 0 26px rgba(138,12,40,.28),inset 0 1px rgba(255,255,255,.05);transition:transform .34s cubic-bezier(.22,.86,.3,1)}
+.nav{position:relative;z-index:1;border:0;background:transparent;color:#776d71;border-radius:22px;padding:7px 1px 6px;
+font-size:11px;font-weight:700;transition:.2s}
+.nav.active{color:#fff}.nav:active{transform:scale(.95)}
+.nav-icon{display:grid;place-items:center;width:24px;height:24px;margin:0 auto 4px}
+.nav-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sheet-backdrop{display:none;position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+.sheet-backdrop.open{display:block}.sheet{position:fixed;z-index:30;left:0;right:0;bottom:0;max-height:72vh;overflow:auto;
+padding:24px 22px calc(28px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:#171013;
+border-top:1px solid rgba(255,255,255,.1);transform:translateY(105%);transition:.28s cubic-bezier(.22,.86,.3,1)}
+.sheet.open{transform:translateY(0)}.sheet-head{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:800}
+.sheet-row{display:flex;justify-content:space-between;align-items:center;padding:20px 4px;border-bottom:1px solid var(--line);font-size:18px}
+.check{width:27px;height:27px;border:1px solid rgba(255,255,255,.2);border-radius:9px}.check.on{background:var(--accent);position:relative}
+.check.on:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-weight:900}
+.detail{display:none}.detail.show{display:block}.catalog.hide,.section.hide{display:none}
+.detail-gallery{position:relative;overflow:hidden;background:#120d0f}
+.hero-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hero-track::-webkit-scrollbar{display:none}.hero-slide{min-width:100%;scroll-snap-align:center}
+.hero{width:100%;display:block;aspect-ratio:4/5;object-fit:cover}
+.thumbs{display:flex;gap:9px;overflow:auto;padding:13px 14px}
+.thumbs img{width:62px;height:62px;object-fit:cover;border-radius:13px;border:2px solid transparent;opacity:.7}
+.thumbs img.active{border-color:var(--accent);opacity:1}
+.detail-body{padding:4px 16px}.detail-title{font-size:28px;margin:8px 0 12px}
+.detail-order{width:100%;padding:16px;font-size:18px;margin:24px 0 125px}
+.muted{color:var(--muted)}.sep{border-top:1px solid var(--line);margin:22px 0}
+.review-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:13px;margin-bottom:14px;cursor:pointer}
+.review-card img{width:100%;max-height:520px;object-fit:cover;border-radius:16px}.review-card h3{font-size:19px;margin:13px 0 7px}
+.live-title{font-size:21px;margin:26px 0 12px}.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.photo-grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:11px}
+.image-viewer{position:fixed;z-index:100;inset:0;display:none;align-items:center;justify-content:center;padding:58px 12px 28px;
+background:rgba(0,0,0,.96)}.image-viewer.open{display:flex}.image-viewer-image{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px}
+.image-viewer-close{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.14);
+background:rgba(30,22,25,.82);color:#fff;font-size:28px}
+.seller{text-align:center;padding:22px 0}.avatar{width:154px;height:154px;object-fit:cover;border-radius:50%;border:3px solid rgba(138,12,40,.75);
+box-shadow:0 0 42px rgba(138,12,40,.32)}.seller-name{font-size:36px;font-weight:900;margin-top:20px}
+.seller-btn{display:block;text-decoration:none;padding:16px;font-size:19px;margin:30px 0}.channel-box{border-radius:20px;padding:13px;text-align:left}
+.channel-box .grow{flex:1}
+@media(min-width:850px){.page{max-width:760px;margin:auto}.bottom{max-width:700px;margin:auto}.card .name{font-size:19px}}
+</style>
+</head>
+<body>
+<div id="catalog" class="page catalog">
+  <div class="top"><a id="channelTop" class="channel" href="#"><span class="channel-dot">SHOP</span><b>Канал</b></a></div>
+  <h1>Каталог вещей</h1>
+  <div class="filters">
+    <button class="pill" onclick="openSheet('brand')"><span id="brandLabel">Все бренды</span><span>⌄</span></button>
+    <button class="pill" onclick="openSheet('stock')"><span id="stockLabel">Все</span><span>⌄</span></button>
+  </div>
+  <div id="productGrid" class="grid"><div class="empty">Каталог пустой</div></div>
+</div>
+<div id="reviews" class="page section hide"><div class="top"><a class="channel channelLink" href="#"><span class="channel-dot">SHOP</span><b>Канал</b></a></div><h1>Отзывы</h1><div id="reviewsList"></div></div>
+<div id="live" class="page section hide"><div class="top"><a class="channel channelLink" href="#"><span class="channel-dot">SHOP</span><b>Канал</b></a></div><h1>Живые фото</h1><div id="liveList"></div></div>
+<div id="seller" class="page section hide">
+  <div class="seller"><div class="muted">Продавец</div><img id="sellerAvatar" class="avatar"><div id="sellerName" class="seller-name"></div>
+  <div id="sellerUsername" class="muted" style="font-size:20px"></div><div id="sellerText" class="muted" style="font-size:19px;margin-top:24px"></div>
+  <a id="sellerButton" class="seller-btn">Написать</a><div class="sep"></div>
+  <div class="muted" style="text-align:left;font-size:18px;margin:26px 0 16px">Telegram канал</div>
+  <div class="channel-box"><span class="channel-dot">SHOP</span><div class="grow"><b id="channelName"></b><div id="channelUsername" class="muted"></div></div>
+  <a id="channelButton" class="seller-btn" style="margin:0;padding:12px 14px;font-size:14px">Открыть</a></div></div>
+</div>
+<div id="detail" class="detail">
+  <div class="detail-gallery"><div id="heroTrack" class="hero-track"></div></div>
+  <div id="detailThumbs" class="thumbs"></div>
+  <div class="detail-body"><h2 id="detailTitle" class="detail-title"></h2><div id="detailTags" class="tags"></div>
+  <div id="detailDelivery" class="muted" style="font-size:17px;margin-top:20px"></div><div class="sep"></div>
+  <div id="detailMeasurements" class="muted" style="font-size:17px;line-height:1.55"></div>
+  <div id="detailDescription" class="muted" style="font-size:16px;line-height:1.55;margin-top:14px"></div>
+  <div id="detailViews" class="views" style="font-size:15px;margin-top:18px"></div>
+  <button id="detailOrder" class="detail-order">Заказать</button></div>
+</div>
+<div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
+<div id="sheet" class="sheet"><div class="sheet-head"><span id="sheetTitle"></span><span onclick="closeSheet()">×</span></div><div id="sheetRows"></div></div>
+<div id="imageViewer" class="image-viewer" onclick="closeImageViewer(event)"><button class="image-viewer-close" onclick="closeImageViewer(event)">×</button><img id="imageViewerImage" class="image-viewer-image"></div>
+<div class="bottom" id="bottomNav"><div class="nav-indicator" id="navIndicator"></div>
+<button class="nav active" data-tab="catalog"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M9.5 20v-6h5v6"/></svg></span>Каталог</button>
+<button class="nav" data-tab="reviews"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.9L12 3z"/></svg></span>Отзывы</button>
+<button class="nav" data-tab="live"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="m6.5 16 3.7-3.7 2.8 2.8 2.2-2.2 2.3 2.3"/><circle cx="9" cy="8.5" r="1.2"/></svg></span>Живые фото</button>
+<button class="nav" data-tab="seller"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4.1 3.2-6.2 7-6.2s6.2 2.1 7 6.2"/></svg></span>Продавец</button>
+</div>
+<script>
+const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.setHeaderColor('#0b090a');tg.setBackgroundColor('#0b090a')}
+let products=[],brands=[],reviews=[],live=[],settings={},selectedBrand='',selectedStock='all';
+const availabilityText={in_stock:'В наличии',preorder:'Под заказ',out:'Нет в наличии'};
+const eye=n=>`<span class="views"><svg class="eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.7"/></svg>${n||0}</span>`;
+async function load(){[products,brands,reviews,live,settings]=await Promise.all([
+fetch('/api/products').then(r=>r.json()),fetch('/api/brands').then(r=>r.json()),fetch('/api/reviews').then(r=>r.json()),
+fetch('/api/live-photos').then(r=>r.json()),fetch('/api/settings').then(r=>r.json())]);renderProducts();renderReviews();renderLive();renderSettings()}
+function renderProducts(){const filtered=products.filter(p=>(!selectedBrand||p.brand===selectedBrand)&&(selectedStock==='all'||p.availability===selectedStock));
+const grid=document.getElementById('productGrid');if(!filtered.length){grid.innerHTML='<div class="empty">Каталог пустой</div>';return}
+grid.innerHTML=filtered.map(p=>`<article class="card" onclick="openProduct(${p.id})"><div class="card-media"><img src="${p.images[0]||''}" loading="lazy"><div class="media-shade"></div><div class="views">${eye(p.views)}</div></div>
+<div class="card-body"><div class="brand">${esc(p.brand)}</div><div class="name">${esc(p.name)}</div><div class="tags"><span class="tag price">${p.price} ₴</span>
+<span class="tag ${p.availability==='in_stock'?'green':''}">${availabilityText[p.availability]}</span>${p.order_status==='order'?'<span class="tag gold">Под заказ</span>':''}</div>
+${p.sizes?.length?`<div class="tags">${p.sizes.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>`:''}
+<button class="order" onclick="event.stopPropagation();order('${escAttr(p.seller_url)}')">Заказать</button></div></article>`).join('')}
+function openSheet(type){const rows=document.getElementById('sheetRows'),title=document.getElementById('sheetTitle');
+if(type==='brand'){title.textContent='Бренд';rows.innerHTML=['',...brands].map(v=>`<div class="sheet-row" onclick="pickBrand('${escAttr(v)}')"><span>${v||'Все бренды'}</span><span class="check ${selectedBrand===v?'on':''}"></span></div>`).join('')}
+else{title.textContent='Наличие';const opts=[['all','Все'],['in_stock','В наличии'],['preorder','Под заказ'],['out','Нет в наличии']];
+rows.innerHTML=opts.map(([v,t])=>`<div class="sheet-row" onclick="pickStock('${v}','${t}')"><span>${t}</span><span class="check ${selectedStock===v?'on':''}"></span></div>`).join('')}
+sheetBackdrop.classList.add('open');sheet.classList.add('open')}
+function closeSheet(){sheetBackdrop.classList.remove('open');sheet.classList.remove('open')}
+function pickBrand(v){selectedBrand=v;brandLabel.textContent=v||'Все бренды';closeSheet();renderProducts()}
+function pickStock(v,t){selectedStock=v;stockLabel.textContent=t;closeSheet();renderProducts()}
+async function openProduct(id){const p=await fetch('/api/products/'+id).then(r=>r.json());document.querySelectorAll('.page').forEach(e=>e.classList.add('hide'));detail.classList.add('show');
+heroTrack.innerHTML=(p.images||[]).map((im,i)=>`<div class="hero-slide"><img class="hero" src="${im}" alt=""></div>`).join('');
+detailThumbs.innerHTML=(p.images||[]).map((im,i)=>`<img src="${im}" class="${i===0?'active':''}" onclick="goSlide(${i},this)">`).join('');
+detailTitle.textContent=p.name;detailTags.innerHTML=`<span class="tag price">${p.price} ₴</span><span class="tag ${p.availability==='in_stock'?'green':''}">${availabilityText[p.availability]}</span>
+${p.order_status==='order'?'<span class="tag gold">Под заказ</span>':''}${(p.sizes||[]).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}`;
+detailDelivery.textContent=p.delivery_time?'Время доставки: '+p.delivery_time:'';detailMeasurements.textContent=p.measurements||'';detailDescription.textContent=p.description||'';
+detailViews.innerHTML=eye(p.views);detailOrder.onclick=()=>order(p.seller_url);window.scrollTo({top:0,behavior:'instant'});
+heroTrack.onscroll=()=>{const i=Math.round(heroTrack.scrollLeft/heroTrack.clientWidth);[...detailThumbs.children].forEach((x,n)=>x.classList.toggle('active',n===i))}}
+function goSlide(i,el){heroTrack.scrollTo({left:i*heroTrack.clientWidth,behavior:'smooth'});[...detailThumbs.children].forEach(x=>x.classList.remove('active'));el.classList.add('active')}
+function renderReviews(){reviewsList.innerHTML=reviews.map(r=>`<div class="review-card" onclick="openImageViewer('${escAttr(r.image)}')"><img src="${r.image}" loading="lazy"><h3>${esc(r.title)}</h3><div class="muted">${esc(r.date)}</div></div>`).join('')||'<div class="empty">Отзывов пока нет</div>'}
+function renderLive(){liveList.innerHTML=live.map(x=>`<h2 class="live-title">${esc(x.title)}</h2><div class="photo-grid">${x.images.map(im=>`<img src="${im}" loading="lazy" onclick="openImageViewer('${escAttr(im)}')">`).join('')}</div>`).join('')||'<div class="empty">Фотографий пока нет</div>'}
+function renderSettings(){document.querySelectorAll('.channelLink').forEach(a=>bindTelegram(a,settings.channel_url));bindTelegram(channelTop,settings.channel_url);
+sellerName.textContent=settings.seller_name||'';sellerUsername.textContent=settings.seller_username||'';sellerText.textContent=settings.seller_text||'';
+sellerAvatar.src=settings.seller_avatar||`data:image/svg+xml;charset=UTF-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="100%" height="100%" fill="#690a1f"/><text x="50%" y="56%" fill="white" text-anchor="middle" font-size="90">S</text></svg>')}`;
+sellerButton.href='#';sellerButton.onclick=e=>{e.preventDefault();order(settings.seller_url)};channelName.textContent=settings.channel_name||'';channelUsername.textContent=settings.channel_username||'';bindTelegram(channelButton,settings.channel_url)}
+function bindTelegram(a,url){a.href='#';a.onclick=e=>{e.preventDefault();const t=normalizeTelegramUrl(url);if(!t)return;tg?tg.openTelegramLink(t):location.href=t}}
+function normalizeTelegramUrl(v=''){let t=String(v||'').trim();if(!t)return'';if(t.startsWith('@'))return'https://t.me/'+t.slice(1);if(t.startsWith('t.me/')||t.startsWith('telegram.me/'))return'https://'+t;return t}
+function order(url){const t=normalizeTelegramUrl(url||settings.seller_url);if(!t){tg?.showAlert?tg.showAlert('В админке не указан Telegram продавца.'):alert('В админке не указан Telegram продавца.');return}
+const isT=/^(https?:\/\/(t\.me|telegram\.me)\/|tg:\/\/)/.test(t);if(tg){isT?tg.openTelegramLink(t):tg.openLink(t)}else location.href=t}
+function openImageViewer(src){if(!src)return;imageViewerImage.src=src;imageViewer.classList.add('open');document.body.style.overflow='hidden'}
+function closeImageViewer(e){if(e&&e.target!==e.currentTarget&&!e.target.classList.contains('image-viewer-close'))return;imageViewer.classList.remove('open');document.body.style.overflow=''}
+const navButtons=[...document.querySelectorAll('.nav')];function moveNavIndicator(b){const i=navButtons.indexOf(b);if(i>=0)navIndicator.style.transform=`translateX(${i*100}%)`}
+navButtons.forEach(b=>b.onclick=()=>{navButtons.forEach(x=>x.classList.remove('active'));b.classList.add('active');moveNavIndicator(b);detail.classList.remove('show');document.querySelectorAll('.page').forEach(x=>x.classList.add('hide'));document.getElementById(b.dataset.tab).classList.remove('hide');window.scrollTo({top:0,behavior:'smooth'})});
+moveNavIndicator(document.querySelector('.nav.active'));window.addEventListener('resize',()=>moveNavIndicator(document.querySelector('.nav.active')));
+function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+function escAttr(v=''){return esc(v).replace(/`/g,'')}
+load();
+</script>
+</body>
+</html>
